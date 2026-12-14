@@ -17,3 +17,6 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Spotter's original brief: kept locally, not published
+docs/fs-assessment-spotter.pdf

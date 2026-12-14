@@ -1,6 +1,6 @@
 # 00 · Brief (transcribed + interpreted)
 
-Source: `fs-assessment-spotter.pdf` (Spotter AI, Full Stack Developer take-home).
+Source: Spotter AI's Full Stack Developer take-home brief (PDF kept locally, not published in this repo).
 Received: 7 Dec 2026, 7:52 PM IST. Window: 4 days, max 16 work hours. Submitting late (14 Dec); the form is still open.
 
 ## Task

@@ -1,0 +1,53 @@
+# TASKS
+
+Tick in order. Do not start a phase until the previous one is ticked (exception: phase 3 may start once the `/api/plan` contract in `docs/04-API-SPEC.md` is frozen).
+
+## Phase 0 · Docs
+- [x] Folder + doc structure created
+- [x] Mitendra signs off on `docs/08-DECISIONS.md`
+- [ ] ORS API key obtained
+
+## Phase 1 · Risk engine (pure Python)
+- [x] Django project `config` + app `routing`, ruff/pytest configured
+- [x] `risk/levels.py`, `risk/rules.py`
+- [x] `risk/aggregate.py`
+- [x] `risk/recommend.py` incl. `build_reason`
+- [x] `risk/intensity.py`
+- [x] `geo/polyline.py`, `geo/sampling.py` (ETA interpolation)
+- [x] All rows of the test matrix in `03-RISK-ENGINE.md` green (77 tests)
+
+## Phase 2 · Services + API
+- [ ] `services/http.py` (timeouts, retry) + cache helpers
+- [ ] `services/ors.py` + fixture recorded from a real response
+- [ ] `services/alternatives.py` (native < 95 km, via-town otherwise) + tests
+- [ ] `services/weather.py` batched + fixture (verify snowfall unit)
+- [ ] `planner.py` orchestration
+- [ ] `POST /api/plan`, `GET /api/heatmap`, `GET /api/geocode`, `GET /api/health`
+- [ ] Error envelope + codes
+- [ ] Manual run: Chicago → Denver returns 3 ranked routes
+
+## Phase 3 · Frontend core
+- [ ] Vite + TS + MapLibre + TanStack Query + Zustand scaffold
+- [ ] API client + mappers + types
+- [ ] TripForm with autocomplete, datetime, load, interval toggle
+- [ ] MapView: routes (risk-coloured segments), checkpoints, popups, fitBounds
+- [ ] RouteCards + RiskBar + RecommendationBanner + Legend
+- [ ] Loading + error states
+
+## Phase 4 · Heatmap
+- [ ] `geo/grid.py` corridor grid ≤ 400 points + `/api/heatmap`
+- [ ] Heatmap layer + ForecastSlider using `setPaintProperty` only
+- [ ] Play button, active-ETA checkpoint ring
+- [ ] Check 60 fps drag in Chrome performance panel
+
+## Phase 5 · Deploy
+- [ ] GitHub repo pushed
+- [ ] Railway backend live
+- [ ] Vercel frontend live
+- [ ] Smoke test list in `06-DEPLOYMENT.md` passed
+
+## Phase 6 · Submit
+- [ ] Final README (setup, architecture summary, decisions link, links)
+- [ ] Loom 5 to 10 min recorded
+- [ ] Spotter questionnaire: GitHub + Loom + hosted links
+- [ ] Short reply to Ena

@@ -1,13 +1,7 @@
-"""URL routes. API views are added in Phase 2 (routing/urls.py)."""
+"""URL routes. Every endpoint lives under /api (docs/04-API-SPEC.md)."""
 
-from django.http import JsonResponse
-from django.urls import path
-
-
-def health(_request):
-    return JsonResponse({"status": "ok"})
-
+from django.urls import include, path
 
 urlpatterns = [
-    path("api/health", health),
+    path("api/", include("routing.urls")),
 ]

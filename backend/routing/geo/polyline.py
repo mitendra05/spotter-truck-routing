@@ -20,6 +20,29 @@ def haversine_mi(a: Coord, b: Coord) -> float:
     return 2 * EARTH_RADIUS_MI * math.asin(min(1.0, math.sqrt(h)))
 
 
+def bearing_deg(a: Coord, b: Coord) -> float:
+    """Initial great-circle bearing from a to b, degrees clockwise from north."""
+    lat1, lat2 = math.radians(a[1]), math.radians(b[1])
+    dlon = math.radians(b[0] - a[0])
+    x = math.sin(dlon) * math.cos(lat2)
+    y = math.cos(lat1) * math.sin(lat2) - math.sin(lat1) * math.cos(lat2) * math.cos(dlon)
+    return math.degrees(math.atan2(x, y)) % 360
+
+
+def destination_point(start: Coord, bearing: float, miles: float) -> Coord:
+    """Point `miles` from `start` along `bearing` (degrees clockwise from north)."""
+    lat1, lon1 = math.radians(start[1]), math.radians(start[0])
+    brg, ang = math.radians(bearing), miles / EARTH_RADIUS_MI
+    lat2 = math.asin(
+        math.sin(lat1) * math.cos(ang) + math.cos(lat1) * math.sin(ang) * math.cos(brg)
+    )
+    lon2 = lon1 + math.atan2(
+        math.sin(brg) * math.sin(ang) * math.cos(lat1),
+        math.cos(ang) - math.sin(lat1) * math.sin(lat2),
+    )
+    return ((math.degrees(lon2) + 540) % 360 - 180, math.degrees(lat2))
+
+
 def cumulative_miles(coords: Sequence[Coord]) -> list[float]:
     out = [0.0]
     for i in range(1, len(coords)):

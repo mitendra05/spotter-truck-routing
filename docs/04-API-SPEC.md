@@ -8,7 +8,7 @@ Base URL: `/api`. JSON uses snake_case. Times are ISO 8601 UTC (`Z`). Distances 
 
 ## GET /api/geocode?q=Chicago
 
-Proxies ORS autocomplete (US + CA). Debounced client-side at 250 ms, cached 24 h.
+Proxies ORS autocomplete (US + CA). Debounced client-side at 250 ms, cached 24 h. `q` needs at least 2 characters (`validation_error`). No match returns `200 {"results": []}`, not an error (D-18).
 
 ```json
 {
@@ -135,4 +135,6 @@ Notes:
 | 404 | `geocode_not_found`, `route_not_found` |
 | 410 | `plan_expired` |
 | 429 | `upstream_rate_limited` |
+| 500 | `internal_error` |
+| 502 | `upstream_error` |
 | 504 | `upstream_timeout` |

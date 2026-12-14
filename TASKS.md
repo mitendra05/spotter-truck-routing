@@ -5,7 +5,7 @@ Tick in order. Do not start a phase until the previous one is ticked (exception:
 ## Phase 0 · Docs
 - [x] Folder + doc structure created
 - [x] Mitendra signs off on `docs/08-DECISIONS.md`
-- [ ] ORS API key obtained
+- [x] ORS API key obtained
 
 ## Phase 1 · Risk engine (pure Python)
 - [x] Django project `config` + app `routing`, ruff/pytest configured
@@ -17,14 +17,14 @@ Tick in order. Do not start a phase until the previous one is ticked (exception:
 - [x] All rows of the test matrix in `03-RISK-ENGINE.md` green (77 tests)
 
 ## Phase 2 · Services + API
-- [ ] `services/http.py` (timeouts, retry) + cache helpers
-- [ ] `services/ors.py` + fixture recorded from a real response
-- [ ] `services/alternatives.py` (native < 95 km, via-town otherwise) + tests
-- [ ] `services/weather.py` batched + fixture (verify snowfall unit)
-- [ ] `planner.py` orchestration
-- [ ] `POST /api/plan`, `GET /api/heatmap`, `GET /api/geocode`, `GET /api/health`
-- [ ] Error envelope + codes
-- [ ] Manual run: Chicago → Denver returns 3 ranked routes
+- [x] `services/http.py` (timeouts, retry) + cache helpers
+- [x] `services/ors.py` + fixture recorded from a real response
+- [x] `services/alternatives.py` (native < 95 km, via-town otherwise) + tests
+- [x] `services/weather.py` batched + fixture (verify snowfall unit: inch, per preceding hour)
+- [x] `planner.py` orchestration
+- [x] `POST /api/plan`, `GET /api/heatmap`, `GET /api/geocode`, `GET /api/health`
+- [x] Error envelope + codes
+- [x] Manual run: Chicago → Denver returns 3 ranked routes (also Seattle → Spokane, Dallas → Atlanta, Milwaukee → Chicago, Chicago → Joliet native)
 
 ## Phase 3 · Frontend core
 - [ ] Vite + TS + MapLibre + TanStack Query + Zustand scaffold
@@ -35,7 +35,7 @@ Tick in order. Do not start a phase until the previous one is ticked (exception:
 - [ ] Loading + error states
 
 ## Phase 4 · Heatmap
-- [ ] `geo/grid.py` corridor grid ≤ 400 points + `/api/heatmap`
+- [x] `geo/grid.py` corridor grid ≤ 400 points + `/api/heatmap` (built in Phase 2, the endpoint needs it)
 - [ ] Heatmap layer + ForecastSlider using `setPaintProperty` only
 - [ ] Play button, active-ETA checkpoint ring
 - [ ] Check 60 fps drag in Chrome performance panel

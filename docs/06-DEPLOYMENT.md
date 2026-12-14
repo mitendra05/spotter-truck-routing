@@ -8,7 +8,8 @@
 
 | Env var | Example |
 |---|---|
-| `ORS_API_KEY` | from openrouteservice.org dashboard |
+| `ORS_API_KEY` | from the HeiGIT account dashboard (account.heigit.org) |
+| `ORS_BASE_URL` | optional, defaults to `https://api.heigit.org` |
 | `DJANGO_SECRET_KEY` | random 50 chars |
 | `DJANGO_DEBUG` | `false` |
 | `DJANGO_ALLOWED_HOSTS` | `spotter-api.up.railway.app` |
@@ -25,7 +26,7 @@ No database is needed (plans live in cache). The default SQLite stays only for D
 
 1. `GET /api/health` → 200
 2. Chicago → Denver, 42,000 lb, 25 mi → 3 routes, banner, heatmap loads, slider smooth
-3. Milwaukee → Chicago (< 100 km path) → 3 routes via native alternatives
+3. Chicago → Joliet (< 95 km path) → 3 routes via native alternatives
 4. Departure in the past → clear error toast
 5. Hard refresh on a phone → page usable
 

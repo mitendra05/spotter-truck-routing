@@ -45,20 +45,26 @@ backend/
 
 ## External APIs
 
-### OpenRouteService (one free key: `ORS_API_KEY`)
+### OpenRouteService (one free key: `ORS_API_KEY`, sent as the `Authorization` header)
 
-- **Directions:** `POST https://api.openrouteservice.org/v2/directions/driving-hgv/geojson`
+Host is **`https://api.heigit.org`** (`ORS_BASE_URL`). `api.openrouteservice.org` returns HTTP 410 since 2026-11-24 (D-14).
+
+- **Directions:** `POST /openrouteservice/v2/directions/driving-hgv/geojson`
   - Body: `coordinates`, `instructions: true` (we need `segments[].steps[]` with `distance`, `duration`, `way_points` to interpolate ETAs), `units: "m"`.
-  - `options.profile_params.restrictions.weight` = gross weight in **tonnes** (see D-05 in decisions).
-- **Reverse geocode:** `GET /geocode/reverse?point.lat=&point.lon=&layers=locality&size=1`, used to snap via points to towns.
-- **Autocomplete:** `GET /geocode/autocomplete?text=&boundary.country=US,CA`, proxied for the form.
-- Free tier limits that shape the design: **alternative routes only work for routes under 100 km**, and there is a per-minute and per-day request quota. Budget per plan is ≤ 13 ORS calls.
+  - `options.vehicle_type: "hgv"` and `options.profile_params.restrictions.weight` = gross weight in **tonnes** (see D-05 in decisions).
+  - Step `way_points` index the whole route geometry, also across via-point segments (verified in a fixture).
+  - Errors: `{"error": {"code", "message"}}`. 2004 = request over server limits (e.g. alternatives over 100 km), 2009 = no route, 2010 = point not routable.
+- **Reverse geocode:** `GET /pelias/v1/reverse?point.lat=&point.lon=&layers=locality&size=1`, then, if empty, `layers=street&boundary.circle.radius=50` (D-15).
+- **Autocomplete:** `GET /pelias/v1/autocomplete?text=&boundary.country=US,CA`, proxied for the form.
+- Free tier limits that shape the design: **alternative routes only work for routes under 100 km**, and there is a per-minute and per-day request quota (directions and geocoding are counted separately). Budget per plan is ≤ 7 directions calls and ≤ 12 geocode calls.
 
 ### Open-Meteo (no key)
 
 - `GET https://api.open-meteo.com/v1/forecast`
 - Params: comma-separated `latitude` / `longitude` lists (batch ≤ 50 points per call), `hourly=wind_speed_10m,wind_gusts_10m,rain,showers,snowfall,temperature_2m,weather_code`, `wind_speed_unit=mph`, `precipitation_unit=inch`, `temperature_unit=fahrenheit`, `timezone=GMT`, `start_hour` / `end_hour` (ISO, UTC).
-- **Verify in a fixture on day 1:** snowfall unit when `precipitation_unit=inch` (expected inches per hour).
+- **Verified in fixtures:** `hourly_units.snowfall` is `inch` when `precipitation_unit=inch`; rain, showers and snowfall are sums over the preceding hour, so the value is in/hr.
+- Several points return a JSON array in request order; one point returns a plain object.
+- `end_hour` after today + 15 days is rejected with HTTP 400 (not nulls), so the window is clamped to that horizon and later ETAs become `beyond_forecast`.
 
 ## The 3-route strategy (`services/alternatives.py`)
 
@@ -69,13 +75,13 @@ Because ORS alternatives are capped at 100 km:
 3. Otherwise, **via-town detours**:
    1. Offset `d = clamp(0.15 × straight-line miles, 20, 150)` mi.
    2. Candidate anchors, tried in order: at 50% of R0 offset +d and −d perpendicular to the origin→destination bearing, then 35% +d, 65% −d, then 50% ±1.8d.
-   3. Snap each anchor to the nearest town (reverse geocode, `layers=locality`). Towns sit on the road network, which avoids "routable point not found" errors in empty terrain.
+   3. Snap each anchor to a town (reverse geocode, `layers=locality`). That lookup only answers when the anchor lies inside a town boundary, so if it is empty, snap to the nearest street within 50 km and name it after its town or county (D-15). Both sit on the road network, which avoids "routable point not found" errors in empty terrain.
    4. Route origin → town → destination.
    5. **Accept** if overlap with every accepted route is ≤ 80% (share of candidate points within 1 km of the other route) **and** duration ≤ 1.6 × R0.
    6. Stop at 3 routes or after 6 candidates. If < 3, return what we have plus `warnings: ["fewer_routes_available"]`.
 4. Candidates run in parallel (thread pool, 4 workers).
 
-Each route gets a label: R0 is "Fastest". Detours are named "Via {town}".
+Each route gets a label: R0 is "Fastest". Detours are named "Via {town}" (or "Via {county}"). Native alternatives are "Alternative 1" and "Alternative 2" (D-17). If the native call is refused (ORS measures distance its own way), the via-town strategy runs instead.
 
 ## Checkpoint sampling + ETA (`geo/sampling.py`)
 
@@ -111,4 +117,4 @@ Each route gets a label: R0 is "Fastest". Detours are named "Via {town}".
 
 ## Errors
 
-All errors use `{ "error": { "code": "...", "message": "..." } }`. Codes: `validation_error`, `geocode_not_found`, `route_not_found`, `upstream_timeout`, `upstream_rate_limited`, `departure_in_past`, `plan_expired`.
+All errors use `{ "error": { "code": "...", "message": "..." } }`. Codes: `validation_error`, `geocode_not_found`, `route_not_found`, `upstream_timeout`, `upstream_rate_limited`, `upstream_error`, `departure_in_past`, `plan_expired`, `internal_error` (D-16).

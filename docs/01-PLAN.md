@@ -40,6 +40,6 @@ Hard rule: **finish phase N before starting N+1**, except that phase 3 can start
 | Chicago, IL → Denver, CO | Long haul, plains wind |
 | Seattle, WA → Spokane, WA | Mountain pass, snow in Dec |
 | Dallas, TX → Atlanta, GA | Rain corridor, many alternatives |
-| Milwaukee, WI → Chicago, IL | < 100 km, exercises native ORS alternatives |
+| Chicago, IL → Joliet, IL | < 95 km (46 mi), exercises native ORS alternatives (Milwaukee → Chicago is 149 km by road, D-19) |
 
 Pick the demo trip on recording day based on whichever has the most interesting live weather.

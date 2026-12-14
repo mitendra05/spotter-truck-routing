@@ -41,7 +41,7 @@ Tick in order. Do not start a phase until the previous one is ticked (exception:
 - [x] Check 60 fps drag in Chrome performance panel (measured with rAF timing in the in-app Chromium browser, D-23)
 
 ## Phase 5 · Deploy
-- [ ] GitHub repo pushed
+- [x] GitHub repo pushed
 - [ ] Railway backend live
 - [ ] Vercel frontend live
 - [ ] Smoke test list in `06-DEPLOYMENT.md` passed

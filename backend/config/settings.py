@@ -17,9 +17,16 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
-DEBUG = env_bool("DJANGO_DEBUG", True)
+# Off unless asked for: a missing variable in production must not turn on debug pages (D-25).
+# gunicorn.conf.py refuses to start production without a real DJANGO_SECRET_KEY.
+DEBUG = env_bool("DJANGO_DEBUG", False)
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "").strip() or "dev-only-insecure-key-change-me"
+
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Railway sets RAILWAY_PUBLIC_DOMAIN once the service has a public domain; its health checks
+# arrive with the host healthcheck.railway.app.
+if railway_domain := os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip():
+    ALLOWED_HOSTS += [railway_domain, "healthcheck.railway.app"]
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
@@ -80,9 +87,16 @@ REST_FRAMEWORK = {
 }
 
 ORS_API_KEY = os.getenv("ORS_API_KEY", "")
-ORS_BASE_URL = os.getenv("ORS_BASE_URL", "https://api.heigit.org")
+ORS_BASE_URL = os.getenv("ORS_BASE_URL", "").strip() or "https://api.heigit.org"
 OPEN_METEO_BASE_URL = os.getenv("OPEN_METEO_BASE_URL", "https://api.open-meteo.com/v1/forecast")
 HTTP_TIMEOUT_S = float(os.getenv("HTTP_TIMEOUT_S", "10"))
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": os.getenv("LOG_LEVEL", "INFO")},
+}
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

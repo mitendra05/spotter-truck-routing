@@ -56,17 +56,26 @@ def request_json(
     params: dict[str, Any] | None = None,
     json_body: Any = None,
     headers: dict[str, str] | None = None,
+    timeout_s: float | None = None,
+    retry: bool = True,
 ) -> Any:
     """Send one request and return the decoded JSON body.
 
     Timeouts, connection errors and 5xx are retried once. A 429 is never retried (it would only
     burn quota). Any other 4xx raises `UpstreamHTTPError` for the caller to map.
+
+    `timeout_s` and `retry=False` exist only for the documented exception in CLAUDE.md rule 5
+    (ORS native alternatives, D-26); every other call uses the 10 s default with one retry.
     """
     client = get_client()
-    for attempt in range(1, _ATTEMPTS + 1):
-        last = attempt == _ATTEMPTS
+    attempts = _ATTEMPTS if retry else 1
+    timeout = httpx.Timeout(timeout_s) if timeout_s is not None else httpx.USE_CLIENT_DEFAULT
+    for attempt in range(1, attempts + 1):
+        last = attempt == attempts
         try:
-            resp = client.request(method, url, params=params, json=json_body, headers=headers)
+            resp = client.request(
+                method, url, params=params, json=json_body, headers=headers, timeout=timeout
+            )
         except httpx.TimeoutException as exc:
             log.warning("%s timeout (attempt %d): %s", service, attempt, exc)
             if last:

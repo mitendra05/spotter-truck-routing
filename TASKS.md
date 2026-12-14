@@ -42,8 +42,8 @@ Tick in order. Do not start a phase until the previous one is ticked (exception:
 
 ## Phase 5 · Deploy
 - [x] GitHub repo pushed
-- [ ] Railway backend live
-- [ ] Vercel frontend live
+- [x] Railway backend live (https://spotter-truck-routing-production.up.railway.app)
+- [x] Vercel frontend live (https://spotter-truck-routing-pink.vercel.app)
 - [ ] Smoke test list in `06-DEPLOYMENT.md` passed
 
 ## Phase 6 · Submit

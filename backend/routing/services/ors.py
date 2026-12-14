@@ -29,6 +29,9 @@ TARE_LB = 35_000  # typical tractor-trailer empty weight (D-05)
 KG_PER_LB = 0.45359237
 ALTERNATIVE_ROUTES = {"target_count": 3, "weight_factor": 1.6, "share_factor": 0.6}
 STREET_SEARCH_RADIUS_KM = 50
+# ORS's alternative-routes algorithm for driving-hgv takes 10.3 to 11.5 s even on a 46 mi trip
+# (measured 2026-12-14), past the 10 s default. One longer attempt, no retry (D-26).
+ALTERNATIVES_TIMEOUT_S = 20.0
 
 # ORS error codes: 2004 request exceeds server limits, 2009 no route, 2010 point not routable.
 _ORS_LIMIT_EXCEEDED = 2004
@@ -143,6 +146,8 @@ def directions(
                 service="OpenRouteService",
                 json_body=body,
                 headers=_headers(),
+                timeout_s=ALTERNATIVES_TIMEOUT_S if alternatives else None,
+                retry=not alternatives,
             )
         except UpstreamHTTPError as exc:
             raise _ors_error(exc) from exc

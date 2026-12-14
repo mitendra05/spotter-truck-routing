@@ -71,7 +71,7 @@ Host is **`https://api.heigit.org`** (`ORS_BASE_URL`). `api.openrouteservice.org
 Because ORS alternatives are capped at 100 km:
 
 1. **Base route** R0: origin → destination.
-2. If R0 ≤ 95 km: one call with `alternative_routes = {target_count: 3, weight_factor: 1.6, share_factor: 0.6}`. Done.
+2. If R0 ≤ 95 km: one call with `alternative_routes = {target_count: 3, weight_factor: 1.6, share_factor: 0.6}`. Done. This call takes ORS 10 to 12 s, so it gets a 20 s timeout and no retry; on timeout (or a 2004 limit error) the via-town strategy runs instead (D-26).
 3. Otherwise, **via-town detours**:
    1. Offset `d = clamp(0.15 × straight-line miles, 20, 150)` mi.
    2. Candidate anchors, tried in order: at 50% of R0 offset +d and −d perpendicular to the origin→destination bearing, then 35% +d, 65% −d, then 50% ±1.8d.

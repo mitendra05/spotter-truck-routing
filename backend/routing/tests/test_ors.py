@@ -6,7 +6,7 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 
-from routing.errors import RouteNotFound, UpstreamError, UpstreamHTTPError
+from routing.errors import RouteNotFound, UpstreamError, UpstreamHTTPError, UpstreamTimeout
 from routing.geo.polyline import cumulative_miles
 from routing.geo.sampling import vertex_times
 from routing.services import ors
@@ -93,6 +93,28 @@ def test_directions_alternatives_body(mock_http):
         "share_factor": 0.6,
     }
     assert len(routes) == 3
+
+
+def test_alternatives_call_gets_20s_and_one_attempt(mock_http):
+    def handler(request):
+        raise httpx.ReadTimeout("slow", request=request)
+
+    seen = mock_http(handler)
+    with pytest.raises(UpstreamTimeout):
+        ors.directions([CHI, (-88.0817, 41.525)], 42_000, alternatives=True)
+    assert len(seen) == 1
+    assert seen[0].extensions["timeout"]["read"] == ors.ALTERNATIVES_TIMEOUT_S == 20.0
+
+
+def test_plain_directions_keep_default_timeout_and_retry(mock_http):
+    def handler(request):
+        raise httpx.ReadTimeout("slow", request=request)
+
+    seen = mock_http(handler)
+    with pytest.raises(UpstreamTimeout):
+        ors.directions([CHI, DEN], 42_000)
+    assert len(seen) == 2
+    assert all(r.extensions["timeout"]["read"] != 20.0 for r in seen)
 
 
 def test_directions_cached(mock_http):

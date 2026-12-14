@@ -14,7 +14,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
-from routing.errors import RouteNotFound, UpstreamError
+from routing.errors import RouteNotFound, UpstreamError, UpstreamTimeout
 from routing.geo.polyline import (
     Coord,
     bearing_deg,
@@ -82,6 +82,9 @@ def _native(origin: Coord, destination: Coord, load_lb: float) -> RouteSet | Non
         routes = ors.directions([origin, destination], load_lb, alternatives=True)
     except ors.OrsLimitExceeded:
         return None  # ORS measured the trip as too long; fall back to via-town detours
+    except UpstreamTimeout:
+        log.warning("native alternatives timed out; falling back to via-town detours")
+        return None
     routes = sorted(routes, key=lambda r: r.duration_s)[:TARGET_ROUTES]
     options = [RouteOption("r0", FASTEST_LABEL, routes[0])]
     options += [RouteOption(f"r{i}", f"Alternative {i}", r) for i, r in enumerate(routes[1:], 1)]

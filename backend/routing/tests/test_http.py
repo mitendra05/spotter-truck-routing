@@ -101,3 +101,22 @@ def test_cached_computes_once():
     assert cached("k", 60, produce) == {"v": 1}
     assert cached("k", 60, produce) == {"v": 1}
     assert len(calls) == 1
+
+
+def test_default_timeout_is_10s(mock_http, settings):
+    seen = mock_http(lambda r: httpx.Response(200, json={}))
+    request_json("GET", URL, service="t")
+    # the mock client has no default, so only an explicit override shows up here
+    assert seen[0].extensions["timeout"]["read"] != 20.0
+    assert settings.HTTP_TIMEOUT_S == 10
+
+
+def test_timeout_override_and_no_retry(mock_http):
+    def handler(request):
+        raise httpx.ReadTimeout("slow", request=request)
+
+    seen = mock_http(handler)
+    with pytest.raises(UpstreamTimeout):
+        request_json("GET", URL, service="t", timeout_s=20.0, retry=False)
+    assert len(seen) == 1
+    assert seen[0].extensions["timeout"]["read"] == 20.0

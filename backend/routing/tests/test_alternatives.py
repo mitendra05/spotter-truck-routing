@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from routing.errors import RouteNotFound
+from routing.errors import RouteNotFound, UpstreamTimeout
 from routing.geo.polyline import bearing_deg, densify, destination_point, haversine_mi
 from routing.geo.sampling import Step
 from routing.services import alternatives as alt
@@ -170,3 +170,24 @@ def test_falls_back_to_nearest_road_when_no_town(monkeypatch):
     monkeypatch.setattr(ors, "nearest_road_place", road)
     result = alt.get_three_routes(ORIGIN, DEST, 42_000)
     assert [o.label for o in result.options] == ["Fastest", "Via South County", "Via North County"]
+
+
+def test_native_timeout_falls_back_to_via_town(monkeypatch):
+    short_base = line((-88.0, 41.0), (-87.0, 41.0), duration_s=3600)
+
+    def directions(coords, load_lb, alternatives=False):
+        if alternatives:
+            raise UpstreamTimeout()
+        if len(coords) == 2:
+            return [short_base]
+        return [line(coords[0], coords[1], coords[2], duration_s=4000)]
+
+    monkeypatch.setattr(ors, "directions", directions)
+    monkeypatch.setattr(
+        ors,
+        "reverse_locality",
+        lambda lon, lat: ors.Town(f"T{lat:.1f}", f"T{lat:.1f}", lon, lat),
+    )
+    result = alt.get_three_routes((-88.0, 41.0), (-87.0, 41.0), 42_000)
+    assert result.options[0].label == "Fastest"
+    assert len(result.options) == 3

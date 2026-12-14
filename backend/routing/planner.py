@@ -13,7 +13,7 @@ from django.core.cache import cache
 
 from routing.errors import PlanExpired
 from routing.geo.grid import corridor_grid
-from routing.geo.polyline import Coord, cumulative_miles, simplify
+from routing.geo.polyline import Coord, cumulative_miles, simplify, slice_by_miles
 from routing.geo.sampling import sample_checkpoints, vertex_times
 from routing.risk.aggregate import RouteRiskSummary, summarize
 from routing.risk.intensity import intensity
@@ -67,6 +67,7 @@ class RouteResult:
     rank: int
     recommended: bool
     geometry: tuple[Coord, ...]
+    segment_geometries: tuple[tuple[Coord, ...], ...]  # aligned with summary.segments
     distance_mi: float
     duration_s: float
     arrival_at: datetime
@@ -107,6 +108,7 @@ class _StoredPlan:
 @dataclass(frozen=True)
 class _Sampled:
     option: RouteOption
+    cum_mi: tuple[float, ...]
     miles: tuple[float, ...]
     lonlat: tuple[Coord, ...]
     etas: tuple[datetime, ...]
@@ -119,6 +121,7 @@ def _sample(option: RouteOption, departure: datetime, interval_mi: int) -> _Samp
     points = sample_checkpoints(coords, cum, times, interval_mi)
     return _Sampled(
         option=option,
+        cum_mi=tuple(cum),
         miles=tuple(p.mile for p in points),
         lonlat=tuple((p.lon, p.lat) for p in points),
         etas=tuple(departure + timedelta(seconds=p.offset_s) for p in points),
@@ -187,6 +190,15 @@ def plan(request: PlanRequest, now: datetime | None = None) -> PlanResult:
                 rank=rank,
                 recommended=cand.id == ranking.recommended_id,
                 geometry=tuple(simplify(route.coords, GEOMETRY_TOLERANCE_DEG)),
+                segment_geometries=tuple(
+                    tuple(
+                        simplify(
+                            slice_by_miles(route.coords, s.cum_mi, seg.from_mile, seg.to_mile),
+                            GEOMETRY_TOLERANCE_DEG,
+                        )
+                    )
+                    for seg in cand.summary.segments
+                ),
                 distance_mi=route.distance_mi,
                 duration_s=route.duration_s,
                 arrival_at=request.departure_at + timedelta(seconds=route.duration_s),

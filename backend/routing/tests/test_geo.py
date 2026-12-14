@@ -83,3 +83,17 @@ def test_simplify_drops_collinear_points_keeps_corners():
 def test_haversine_symmetry():
     a, b = (-90.0, 40.0), (-91.0, 41.0)
     assert haversine_mi(a, b) == pytest.approx(haversine_mi(b, a))
+
+
+def test_slice_by_miles_interpolates_ends():
+    from routing.geo.polyline import cumulative_miles, slice_by_miles
+
+    line = [(0.0, 0.0), (0.0, 1.0), (0.0, 2.0)]
+    cum = cumulative_miles(line)
+    part = slice_by_miles(line, cum, cum[1] / 2, cum[1] * 1.5)
+    assert part[0] == pytest.approx((0.0, 0.5))
+    assert part[1] == (0.0, 1.0)
+    assert part[-1] == pytest.approx((0.0, 1.5))
+    assert slice_by_miles(line, cum, 0, cum[-1])[0] == (0.0, 0.0)
+    with pytest.raises(ValueError):
+        slice_by_miles(line, cum, 2.0, 1.0)

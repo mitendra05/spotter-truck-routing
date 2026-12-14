@@ -68,7 +68,10 @@ Validation:
         "max_level": "SEVERE"
       },
       "segments": [
-        { "from_mile": 0, "to_mile": 25, "level": "LOW" }
+        {
+          "from_mile": 0, "to_mile": 25, "level": "LOW",
+          "geometry": { "type": "LineString", "coordinates": [[-87.62, 41.87], "..."] }
+        }
       ],
       "checkpoints": [
         {
@@ -96,7 +99,7 @@ Validation:
 Notes:
 
 - `routes` is ordered **by rank** (recommended first).
-- `segments` lets the map colour the route line by risk without client-side maths.
+- `segments` lets the map colour the route line by risk without client-side maths: each one carries its own simplified `geometry`, cut at the checkpoint miles (D-21).
 - `geometry` is simplified server-side (Douglas-Peucker, ~50 m tolerance) to keep the payload under ~300 KB for a 1,000 mi trip.
 
 ## GET /api/heatmap?plan_id=pl_8f3a2c

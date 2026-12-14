@@ -10,6 +10,7 @@ db.sqlite3
 # Node
 node_modules/
 dist/
+*.tsbuildinfo
 .vercel/
 
 # OS / editors

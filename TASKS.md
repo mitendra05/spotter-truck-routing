@@ -27,12 +27,12 @@ Tick in order. Do not start a phase until the previous one is ticked (exception:
 - [x] Manual run: Chicago → Denver returns 3 ranked routes (also Seattle → Spokane, Dallas → Atlanta, Milwaukee → Chicago, Chicago → Joliet native)
 
 ## Phase 3 · Frontend core
-- [ ] Vite + TS + MapLibre + TanStack Query + Zustand scaffold
-- [ ] API client + mappers + types
-- [ ] TripForm with autocomplete, datetime, load, interval toggle
-- [ ] MapView: routes (risk-coloured segments), checkpoints, popups, fitBounds
-- [ ] RouteCards + RiskBar + RecommendationBanner + Legend
-- [ ] Loading + error states
+- [x] Vite + TS + MapLibre + TanStack Query + Zustand scaffold
+- [x] API client + mappers + types
+- [x] TripForm with autocomplete, datetime, load, interval toggle
+- [x] MapView: routes (risk-coloured segments), checkpoints, popups, fitBounds
+- [x] RouteCards + RiskBar + RecommendationBanner + Legend
+- [x] Loading + error states
 
 ## Phase 4 · Heatmap
 - [x] `geo/grid.py` corridor grid ≤ 400 points + `/api/heatmap` (built in Phase 2, the endpoint needs it)

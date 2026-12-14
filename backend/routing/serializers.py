@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from rest_framework import serializers
 
 from routing.errors import DepartureInPast, ValidationFailed
-from routing.geo.polyline import haversine_mi
+from routing.geo.polyline import Coord, haversine_mi
 from routing.geo.sampling import ALLOWED_INTERVALS_MI
 from routing.planner import (
     CheckpointResult,
@@ -132,6 +133,13 @@ def _checkpoint_json(c: CheckpointResult) -> dict[str, Any]:
     }
 
 
+def _line_json(coords: Sequence[Coord]) -> dict[str, Any]:
+    return {
+        "type": "LineString",
+        "coordinates": [[round(lon, 5), round(lat, 5)] for lon, lat in coords],
+    }
+
+
 def _route_json(r: RouteResult) -> dict[str, Any]:
     s = r.summary
     return {
@@ -139,10 +147,7 @@ def _route_json(r: RouteResult) -> dict[str, Any]:
         "label": r.label,
         "rank": r.rank,
         "recommended": r.recommended,
-        "geometry": {
-            "type": "LineString",
-            "coordinates": [[round(lon, 5), round(lat, 5)] for lon, lat in r.geometry],
-        },
+        "geometry": _line_json(r.geometry),
         "distance_mi": round(r.distance_mi, 1),
         "duration_s": round(r.duration_s),
         "arrival_at": iso_z(r.arrival_at),
@@ -152,8 +157,13 @@ def _route_json(r: RouteResult) -> dict[str, Any]:
             "max_level": s.max_level.name if s.max_level is not None else None,
         },
         "segments": [
-            {"from_mile": round(g.from_mile, 2), "to_mile": round(g.to_mile, 2), "level": g.label}
-            for g in s.segments
+            {
+                "from_mile": round(g.from_mile, 2),
+                "to_mile": round(g.to_mile, 2),
+                "level": g.label,
+                "geometry": _line_json(coords),
+            }
+            for g, coords in zip(s.segments, r.segment_geometries, strict=True)
         ],
         "checkpoints": [_checkpoint_json(c) for c in r.checkpoints],
     }

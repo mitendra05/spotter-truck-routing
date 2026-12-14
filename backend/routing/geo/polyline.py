@@ -67,6 +67,18 @@ def point_at_mile(coords: Sequence[Coord], cum: Sequence[float], mile: float) ->
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
+def slice_by_miles(
+    coords: Sequence[Coord], cum: Sequence[float], from_mile: float, to_mile: float
+) -> list[Coord]:
+    """The part of the line between two distances, with interpolated end points."""
+    if to_mile < from_mile:
+        raise ValueError("to_mile must not be less than from_mile")
+    start = point_at_mile(coords, cum, from_mile)
+    end = point_at_mile(coords, cum, to_mile)
+    inner = [tuple(coords[i]) for i in range(len(coords)) if from_mile < cum[i] < to_mile]
+    return [start, *inner, end]
+
+
 def densify(coords: Sequence[Coord], step_mi: float) -> list[Coord]:
     """Points every `step_mi` along the line (plus the end point)."""
     cum = cumulative_miles(coords)

@@ -207,7 +207,18 @@ def test_plan_endpoint_shape(client, fakes):
         "wind_mph", "gust_mph", "rain_in_hr", "snow_in_hr", "temp_f", "weather_code",
     }  # fmt: skip
     assert cp["eta"].endswith("Z")
-    assert route["segments"][0] == {"from_mile": 0, "to_mile": 25, "level": "LOW"}
+    seg = route["segments"][0]
+    assert {k: seg[k] for k in ("from_mile", "to_mile", "level")} == {
+        "from_mile": 0,
+        "to_mile": 25,
+        "level": "LOW",
+    }
+    assert seg["geometry"]["type"] == "LineString"
+    assert seg["geometry"]["coordinates"][0] == route["geometry"]["coordinates"][0]
+    for a, b in zip(route["segments"], route["segments"][1:], strict=False):
+        assert a["geometry"]["coordinates"][-1] == b["geometry"]["coordinates"][0]
+    last_end = route["segments"][-1]["geometry"]["coordinates"][-1]
+    assert last_end == pytest.approx(route["geometry"]["coordinates"][-1], abs=1e-4)  # 0.001 mi
 
 
 @pytest.mark.parametrize(

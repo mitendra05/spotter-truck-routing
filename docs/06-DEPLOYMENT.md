@@ -26,6 +26,9 @@ No database is needed (plans live in cache). The default SQLite stays only for D
 3. Service → Variables: `ORS_API_KEY`, `DJANGO_SECRET_KEY` (and `CORS_ALLOWED_ORIGINS` once Vercel has a URL).
 4. Service → Settings → Networking → **Generate Domain**. Optional: Deploy → Healthcheck Path `/api/health`.
 5. Check `https://<railway-domain>/api/health` returns `{"status": "ok"}`.
+6. Redeploys: the live service is linked as an **Upstream Repo** (Railway's GitHub app cannot read the repo, so "Auto deploy unavailable"). After pushing to `main`, open Settings → Source → **Check for updates → Update**. To get automatic deploys, give Railway's GitHub app access to `spotter-truck-routing` (GitHub → Settings → Applications → Railway → Repository access).
+
+Live: backend `https://spotter-truck-routing-production.up.railway.app`, frontend `https://spotter-truck-routing-pink.vercel.app` (`spotter-truck-routing.vercel.app` belongs to another account).
 
 ## Frontend: Vercel
 

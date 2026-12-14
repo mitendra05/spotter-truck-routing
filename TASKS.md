@@ -36,9 +36,9 @@ Tick in order. Do not start a phase until the previous one is ticked (exception:
 
 ## Phase 4 · Heatmap
 - [x] `geo/grid.py` corridor grid ≤ 400 points + `/api/heatmap` (built in Phase 2, the endpoint needs it)
-- [ ] Heatmap layer + ForecastSlider using `setPaintProperty` only
-- [ ] Play button, active-ETA checkpoint ring
-- [ ] Check 60 fps drag in Chrome performance panel
+- [x] Heatmap layer + ForecastSlider using `setPaintProperty` only
+- [x] Play button, active-ETA checkpoint ring
+- [x] Check 60 fps drag in Chrome performance panel (measured with rAF timing in the in-app Chromium browser, D-23)
 
 ## Phase 5 · Deploy
 - [ ] GitHub repo pushed

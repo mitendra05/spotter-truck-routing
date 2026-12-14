@@ -1,6 +1,8 @@
 // App-side types (camelCase) and the wire types they are mapped from (snake_case).
 // Wire types mirror docs/04-API-SPEC.md exactly; only src/api/mappers.ts touches them.
 
+import type { FeatureCollection, Point } from "geojson";
+
 export const RISK_LEVELS = ["LOW", "MODERATE", "HIGH", "SEVERE", "NO_TRAVEL"] as const;
 export type RiskLevel = (typeof RISK_LEVELS)[number];
 export type LevelKey = RiskLevel | "UNKNOWN";
@@ -90,6 +92,17 @@ export interface Plan {
   routes: Route[];
 }
 
+/** Corridor forecast: each point has h0..h48, a 0 to 4 risk intensity per hour. */
+export type HeatmapPoints = FeatureCollection<Point, Record<string, number>>;
+
+export interface Heatmap {
+  planId: string;
+  baseTime: Date;
+  hours: number;
+  gridSpacingDeg: number;
+  points: HeatmapPoints;
+}
+
 export interface GeocodeResult {
   label: string;
   lat: number;
@@ -172,6 +185,14 @@ export interface WirePlan {
   reason: string;
   warnings: string[];
   routes: WireRoute[];
+}
+
+export interface WireHeatmap {
+  plan_id: string;
+  base_time: string;
+  hours: number;
+  grid_spacing_deg: number;
+  features: HeatmapPoints;
 }
 
 export interface WireGeocode {

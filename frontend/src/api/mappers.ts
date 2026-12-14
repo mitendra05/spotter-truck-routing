@@ -3,12 +3,14 @@
 import type {
   Checkpoint,
   GeocodeResult,
+  Heatmap,
   Plan,
   PlanRequest,
   Route,
   Weather,
   WireCheckpoint,
   WireGeocode,
+  WireHeatmap,
   WirePlan,
   WirePlanRequest,
   WireRoute,
@@ -90,6 +92,16 @@ export function toPlan(p: WirePlan): Plan {
     reason: p.reason,
     warnings: p.warnings,
     routes: p.routes.map(toRoute),
+  };
+}
+
+export function toHeatmap(h: WireHeatmap): Heatmap {
+  return {
+    planId: h.plan_id,
+    baseTime: new Date(h.base_time),
+    hours: h.hours,
+    gridSpacingDeg: h.grid_spacing_deg,
+    points: h.features,
   };
 }
 

@@ -1,12 +1,14 @@
 // HTTP calls to our Django API. The ORS key never reaches the browser (CLAUDE.md rule 7).
 
-import { toGeocodeResults, toPlan, toWirePlanRequest } from "./mappers";
+import { toGeocodeResults, toHeatmap, toPlan, toWirePlanRequest } from "./mappers";
 import type {
   GeocodeResult,
+  Heatmap,
   Plan,
   PlanRequest,
   WireError,
   WireGeocode,
+  WireHeatmap,
   WirePlan,
 } from "./types";
 
@@ -60,6 +62,15 @@ export async function fetchPlan(req: PlanRequest, signal?: AbortSignal): Promise
     ...(signal ? { signal } : {}),
   });
   return toPlan(wire);
+}
+
+export async function fetchHeatmap(planId: string, signal?: AbortSignal): Promise<Heatmap> {
+  const params = new URLSearchParams({ plan_id: planId });
+  const wire = await request<WireHeatmap>(`/heatmap?${params.toString()}`, {
+    method: "GET",
+    ...(signal ? { signal } : {}),
+  });
+  return toHeatmap(wire);
 }
 
 export async function fetchGeocode(q: string, signal?: AbortSignal): Promise<GeocodeResult[]> {

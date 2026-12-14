@@ -12,17 +12,21 @@ import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 import { useEffect, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import type { Plan } from "../api/types";
+import type { Heatmap, Plan } from "../api/types";
 import { CheckpointPopup } from "../components/CheckpointPopup";
 import { useStore } from "../state/store";
 import { fitPlan } from "./fitBounds";
 import {
+  applyHour,
   applySelection,
   emptyCollection,
+  HEATMAP_LAYER,
+  heatmapScale,
   LAYER_CHECKPOINTS,
   LAYERS,
   planToGeoJSON,
   ROUTE_LINE_LAYERS,
+  SOURCE_HEATMAP,
   SOURCES,
 } from "./layers";
 
@@ -35,14 +39,16 @@ const US_CENTER: [number, number] = [-96, 39];
 
 interface Props {
   plan: Plan | undefined;
+  heatmap: Heatmap | undefined;
   loading: boolean;
 }
 
-export function MapView({ plan, loading }: Props) {
+export function MapView({ plan, heatmap, loading }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const readyRef = useRef(false);
   const planRef = useRef<Plan | undefined>(plan);
+  const heatmapRef = useRef<Heatmap | undefined>(heatmap);
 
   // Create the map once.
   useEffect(() => {
@@ -59,11 +65,16 @@ export function MapView({ plan, loading }: Props) {
 
     map.on("load", () => {
       for (const id of SOURCES) map.addSource(id, { type: "geojson", data: emptyCollection() });
+      // Heatmap under the basemap labels so place names stay readable.
+      const firstLabel = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
+      map.addLayer(HEATMAP_LAYER, firstLabel);
       for (const layer of LAYERS) map.addLayer(layer);
       readyRef.current = true;
-      const { selectedRouteId, hoveredRouteId } = useStore.getState();
+      const { selectedRouteId, hoveredRouteId, sliderHour } = useStore.getState();
       applySelection(map, selectedRouteId, hoveredRouteId);
+      applyHour(map, sliderHour);
       if (planRef.current) showPlan(map, planRef.current);
+      showHeatmap(map, heatmapRef.current);
     });
 
     const routeIdOf = (e: MapLayerMouseEvent): string | null => {
@@ -94,7 +105,9 @@ export function MapView({ plan, loading }: Props) {
       popup.remove();
     });
 
-    // Selection changes restyle the map outside React render.
+    // Selection and slider changes restyle the map outside React render. Slider moves are
+    // coalesced into one paint-property swap per animation frame (docs/05-FRONTEND.md).
+    let frame = 0;
     const unsubscribe = useStore.subscribe((state, prev) => {
       if (!readyRef.current) return;
       if (
@@ -103,10 +116,17 @@ export function MapView({ plan, loading }: Props) {
       ) {
         applySelection(map, state.selectedRouteId, state.hoveredRouteId);
       }
+      if (state.sliderHour !== prev.sliderHour && frame === 0) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          applyHour(map, useStore.getState().sliderHour);
+        });
+      }
     });
 
     return () => {
       unsubscribe();
+      cancelAnimationFrame(frame);
       readyRef.current = false;
       popup.remove();
       window.setTimeout(() => popupRoot.unmount(), 0);
@@ -122,12 +142,26 @@ export function MapView({ plan, loading }: Props) {
     if (map && readyRef.current && plan) showPlan(map, plan);
   }, [plan]);
 
+  // Heatmap arrives after the routes: upload it once; the slider never touches the data.
+  useEffect(() => {
+    heatmapRef.current = heatmap;
+    const map = mapRef.current;
+    if (map && readyRef.current) showHeatmap(map, heatmap);
+  }, [heatmap]);
+
   return (
     <div className="map-wrap">
       <div ref={containerRef} className="map" />
       {loading && <div className="map-progress" aria-hidden="true" />}
     </div>
   );
+}
+
+function showHeatmap(map: MapLibreMap, heatmap: Heatmap | undefined): void {
+  const source = map.getSource<GeoJSONSource>(SOURCE_HEATMAP);
+  if (!source) return;
+  void source.setData(heatmap ? heatmap.points : emptyCollection());
+  if (heatmap) heatmapScale(map, heatmap);
 }
 
 function showPlan(map: MapLibreMap, plan: Plan): void {

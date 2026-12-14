@@ -47,7 +47,7 @@ Tick in order. Do not start a phase until the previous one is ticked (exception:
 - [x] Smoke test list in `06-DEPLOYMENT.md` passed (2026-12-14, all 5; Chicago → Joliet after the D-26 fix)
 
 ## Phase 6 · Submit
-- [ ] Final README (setup, architecture summary, decisions link, links)
+- [x] Final README (setup, architecture summary, decisions link, links); Loom link added on submission
 - [ ] Loom 5 to 10 min recorded
 - [ ] Spotter questionnaire: GitHub + Loom + hosted links
 - [ ] Short reply to Ena
